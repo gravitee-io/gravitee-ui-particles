@@ -31,6 +31,14 @@ export interface GioConfig extends GioUiTypeConfig {
   enumLabelMap?: Record<string, string>;
   uiBorder?: 'none' | 'full';
   el?: boolean;
+  /**
+   * The field's JSON Schema `default` is applied only when the form is building a brand-new record
+   * (`context.isNewStep === true`); it is stripped before Formly sees it otherwise. Without this, Formly
+   * cannot tell a freshly-created, empty model from an existing saved record that simply predates this
+   * field -- both look identical (the field's value is `undefined`) -- so a plain `default` would get
+   * silently written into every existing record the next time it is opened and saved.
+   */
+  defaultOnlyOnCreate?: boolean;
 }
 
 type GioBannerConfig =

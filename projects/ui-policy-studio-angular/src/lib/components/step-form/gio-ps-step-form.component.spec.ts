@@ -83,6 +83,18 @@ describe('GioPolicyStudioStepFormComponent', () => {
   const messageConditionInputs = async (loader: Awaited<ReturnType<typeof createComponent>>) =>
     loader.getAllHarnesses(MatInputHarness.with({ selector: '[formControlName="messageCondition"]' }));
 
+  it('should mark the context as a new step when no step is bound', async () => {
+    await createComponent('REQUEST');
+
+    expect(fixture.componentInstance.context?.isNewStep).toBe(true);
+  });
+
+  it('should not mark the context as a new step when an existing step is bound', async () => {
+    await createComponent('REQUEST', undefined, { name: 'test', policy: 'test', enabled: true, configuration: {} });
+
+    expect(fixture.componentInstance.context?.isNewStep).toBe(false);
+  });
+
   it('should show the message condition on a publish step when the policy does not declare it unsupported', async () => {
     const loader = await createComponent('PUBLISH');
 

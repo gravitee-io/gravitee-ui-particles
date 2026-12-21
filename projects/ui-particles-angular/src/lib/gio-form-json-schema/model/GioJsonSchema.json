@@ -198,6 +198,9 @@
         },
         "el": {
           "type": "boolean"
+        },
+        "defaultOnlyOnCreate": {
+          "type": "boolean"
         }
       }
     }

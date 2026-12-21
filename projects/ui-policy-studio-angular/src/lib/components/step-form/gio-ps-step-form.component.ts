@@ -136,6 +136,10 @@ export class GioPolicyStudioStepFormComponent implements OnChanges, OnInit, OnDe
       this.context = {
         flowPhase: this.flowPhase,
         apiType: this.apiType,
+        // step is unbound only when this form is building a brand-new step (see the add-policy dialog
+        // vs. the edit-step dialog templates); this lets a schema opt a field's default into applying
+        // only on create, via GioConfig.defaultOnlyOnCreate.
+        isNewStep: this.step == null,
       };
       this.isMessage = this.flowPhase === 'PUBLISH' || this.flowPhase === 'SUBSCRIBE';
     }

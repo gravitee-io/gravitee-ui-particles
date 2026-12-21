@@ -39,6 +39,7 @@ describe('GioFormJsonSchema', () => {
           *ngIf="jsonSchema"
           formControlName="config"
           [jsonSchema]="jsonSchema"
+          [context]="context"
           (ready)="isReady = $event"
         ></gio-form-json-schema>
         <button type="submit">Submit</button>
@@ -52,6 +53,7 @@ describe('GioFormJsonSchema', () => {
       config: new FormControl(),
     });
     public jsonSchema?: GioJsonSchema;
+    public context?: Record<string, unknown>;
     public isReady?: boolean;
 
     public disableFormFields() {
@@ -194,6 +196,73 @@ describe('GioFormJsonSchema', () => {
         config: {
           simpleString: 'default value',
         },
+      });
+    });
+
+    it('should apply a defaultOnlyOnCreate default when context.isNewStep is true', async () => {
+      fixture.componentInstance.context = { isNewStep: true };
+      fixture.componentInstance.jsonSchema = {
+        type: 'object',
+        properties: {
+          simpleBoolean: {
+            type: 'boolean',
+            default: true,
+            gioConfig: { defaultOnlyOnCreate: true },
+          },
+        },
+      };
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(testComponent.form.value).toEqual({
+        config: { simpleBoolean: true },
+      });
+    });
+
+    it('should not apply a defaultOnlyOnCreate default when context.isNewStep is not true', async () => {
+      // Mimics an existing saved record that predates this field: the key is simply absent,
+      // indistinguishable in shape from a brand-new model unless context says otherwise.
+      testComponent.form.get('config')?.setValue({ otherField: 'kept' });
+      fixture.componentInstance.jsonSchema = {
+        type: 'object',
+        properties: {
+          otherField: { type: 'string' },
+          simpleBoolean: {
+            type: 'boolean',
+            default: true,
+            gioConfig: { defaultOnlyOnCreate: true },
+          },
+        },
+      };
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(testComponent.form.value).toEqual({
+        config: { otherField: 'kept', simpleBoolean: undefined },
+      });
+    });
+
+    it('should not apply a defaultOnlyOnCreate default when context is absent entirely', async () => {
+      testComponent.form.get('config')?.setValue({ otherField: 'kept' });
+      fixture.componentInstance.jsonSchema = {
+        type: 'object',
+        properties: {
+          otherField: { type: 'string' },
+          simpleBoolean: {
+            type: 'boolean',
+            default: true,
+            gioConfig: { defaultOnlyOnCreate: true },
+          },
+        },
+      };
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(testComponent.form.value).toEqual({
+        config: { otherField: 'kept', simpleBoolean: undefined },
       });
     });
 

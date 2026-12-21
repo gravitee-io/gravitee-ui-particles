@@ -43,6 +43,7 @@ export class GioFormlyJsonSchemaService {
         mappedField = this.sanitizeOneOf(mappedField, mapSource);
         mappedField = this.deprecatedMap(mappedField, mapSource);
         mappedField = this.uniqueValueMap(mappedField, mapSource);
+        mappedField = this.defaultOnlyOnCreateMap(mappedField, mapSource, context);
 
         return mappedField;
       },
@@ -210,6 +211,20 @@ export class GioFormlyJsonSchemaService {
           };
         }),
       };
+    }
+
+    return mappedField;
+  }
+
+  /**
+   * A schema `default` cannot tell a brand-new record (empty model) from an existing one that simply
+   * predates this field -- both look identical to Formly (the field's value is `undefined`). Scoping the
+   * default to `context.isNewStep === true` keeps it from being silently written into an existing record
+   * the next time it is opened and saved.
+   */
+  private defaultOnlyOnCreateMap(mappedField: FormlyFieldConfig, mapSource: JSONSchema7, context?: GioJsonSchemaContext): FormlyFieldConfig {
+    if (mapSource.gioConfig?.defaultOnlyOnCreate && mappedField.defaultValue !== undefined && context?.isNewStep !== true) {
+      delete mappedField.defaultValue;
     }
 
     return mappedField;
