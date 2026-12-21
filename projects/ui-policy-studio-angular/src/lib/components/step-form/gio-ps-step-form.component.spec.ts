@@ -95,6 +95,28 @@ describe('GioPolicyStudioStepFormComponent', () => {
     expect(fixture.componentInstance.context?.isNewStep).toBe(false);
   });
 
+  it('should update isNewStep if a reused instance is later bound to a step', async () => {
+    await createComponent('REQUEST');
+    expect(fixture.componentInstance.context?.isNewStep).toBe(true);
+
+    fixture.componentRef.setInput('step', { name: 'test', policy: 'test', enabled: true, configuration: {} });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.context?.isNewStep).toBe(false);
+  });
+
+  it('should keep the same context reference across edits to an existing step', async () => {
+    await createComponent('REQUEST', undefined, { name: 'test', policy: 'test', enabled: true, configuration: { a: 1 } });
+    const contextBefore = fixture.componentInstance.context;
+
+    fixture.componentRef.setInput('step', { name: 'test', policy: 'test', enabled: true, configuration: { a: 2 } });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.context).toBe(contextBefore);
+  });
+
   it('should show the message condition on a publish step when the policy does not declare it unsupported', async () => {
     const loader = await createComponent('PUBLISH');
 

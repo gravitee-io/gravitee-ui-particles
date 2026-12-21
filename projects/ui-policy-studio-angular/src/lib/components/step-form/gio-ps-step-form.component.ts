@@ -132,20 +132,23 @@ export class GioPolicyStudioStepFormComponent implements OnChanges, OnInit, OnDe
         this.infoBanner = this.genericPolicy.prerequisiteMessage;
       }
     }
+    if (changes.flowPhase || changes.step) {
+      // step is unbound only when this form is building a brand-new step (see the add-policy dialog vs.
+      // the edit-step dialog templates); this lets a schema opt a field's default into applying only on
+      // create, via GioConfig.defaultOnlyOnCreate. gio-form-json-schema.component.ts rebuilds its whole
+      // Formly field tree whenever `context`'s reference changes, and step changes on every edit here via
+      // the [(step)] two-way binding, so `context` is only replaced when isNewStep's actual value flips
+      // (never, today -- step doesn't change its null-ness within one instance) -- not on every edit.
+      const isNewStep = this.step == null;
+      if (!this.context || changes.flowPhase || isNewStep !== this.context.isNewStep) {
+        this.context = {
+          flowPhase: this.flowPhase,
+          apiType: this.apiType,
+          isNewStep,
+        };
+      }
+    }
     if (changes.flowPhase) {
-      this.context = {
-        flowPhase: this.flowPhase,
-        apiType: this.apiType,
-        // step is unbound only when this form is building a brand-new step (see the add-policy dialog
-        // vs. the edit-step dialog templates); this lets a schema opt a field's default into applying
-        // only on create, via GioConfig.defaultOnlyOnCreate. Deliberately NOT re-derived on changes.step:
-        // gio-form-json-schema.component.ts rebuilds its whole Formly field tree (and loses in-progress
-        // edits) whenever `context`'s reference changes, and step changes on every edit here via the
-        // [(step)] two-way binding -- recomputing on changes.step resets the form mid-edit (confirmed
-        // by a real regression in gio-ps-step-edit-dialog.component.spec.ts). step is set once before
-        // this component's first change detection and never flips create<->edit within one instance.
-        isNewStep: this.step == null,
-      };
       this.isMessage = this.flowPhase === 'PUBLISH' || this.flowPhase === 'SUBSCRIBE';
     }
   }

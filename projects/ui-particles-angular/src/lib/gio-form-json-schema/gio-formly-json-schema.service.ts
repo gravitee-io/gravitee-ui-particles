@@ -222,7 +222,11 @@ export class GioFormlyJsonSchemaService {
    * default to `context.isNewStep === true` keeps it from being silently written into an existing record
    * the next time it is opened and saved.
    */
-  private defaultOnlyOnCreateMap(mappedField: FormlyFieldConfig, mapSource: JSONSchema7, context?: GioJsonSchemaContext): FormlyFieldConfig {
+  private defaultOnlyOnCreateMap(
+    mappedField: FormlyFieldConfig,
+    mapSource: JSONSchema7,
+    context?: GioJsonSchemaContext,
+  ): FormlyFieldConfig {
     if (mapSource.gioConfig?.defaultOnlyOnCreate && mappedField.defaultValue !== undefined && context?.isNewStep !== true) {
       delete mappedField.defaultValue;
     }
