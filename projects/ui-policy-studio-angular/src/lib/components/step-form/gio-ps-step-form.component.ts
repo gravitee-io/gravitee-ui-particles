@@ -138,7 +138,12 @@ export class GioPolicyStudioStepFormComponent implements OnChanges, OnInit, OnDe
         apiType: this.apiType,
         // step is unbound only when this form is building a brand-new step (see the add-policy dialog
         // vs. the edit-step dialog templates); this lets a schema opt a field's default into applying
-        // only on create, via GioConfig.defaultOnlyOnCreate.
+        // only on create, via GioConfig.defaultOnlyOnCreate. Deliberately NOT re-derived on changes.step:
+        // gio-form-json-schema.component.ts rebuilds its whole Formly field tree (and loses in-progress
+        // edits) whenever `context`'s reference changes, and step changes on every edit here via the
+        // [(step)] two-way binding -- recomputing on changes.step resets the form mid-edit (confirmed
+        // by a real regression in gio-ps-step-edit-dialog.component.spec.ts). step is set once before
+        // this component's first change detection and never flips create<->edit within one instance.
         isNewStep: this.step == null,
       };
       this.isMessage = this.flowPhase === 'PUBLISH' || this.flowPhase === 'SUBSCRIBE';

@@ -266,6 +266,71 @@ describe('GioFormJsonSchema', () => {
       });
     });
 
+    it(
+      'should apply a defaultOnlyOnCreate default on a field nested inside an array item',
+      fakeAsync(async () => {
+        fixture.componentInstance.context = { isNewStep: true };
+        fixture.componentInstance.jsonSchema = {
+          type: 'object',
+          properties: {
+            items: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  simpleBoolean: {
+                    type: 'boolean',
+                    default: true,
+                    gioConfig: { defaultOnlyOnCreate: true },
+                  },
+                },
+              },
+            },
+          },
+        };
+        tick(100);
+        await fixture.whenStable();
+
+        const addButton = await loader.getHarness(MatButtonHarness.with({ selector: '[aria-label="Add"]' }));
+        await addButton.click();
+        tick(100);
+
+        expect(testComponent.form.value).toEqual({
+          config: { items: [{ simpleBoolean: true }] },
+        });
+      }),
+    );
+
+    it('should not apply a defaultOnlyOnCreate default on a field nested inside an array item when context.isNewStep is not true', async () => {
+      // Mimics an existing saved record: an array item that already exists but predates this field.
+      testComponent.form.get('config')?.setValue({ items: [{}] });
+      fixture.componentInstance.jsonSchema = {
+        type: 'object',
+        properties: {
+          items: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                simpleBoolean: {
+                  type: 'boolean',
+                  default: true,
+                  gioConfig: { defaultOnlyOnCreate: true },
+                },
+              },
+            },
+          },
+        },
+      };
+
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(testComponent.form.value).toEqual({
+        config: { items: [{ simpleBoolean: undefined }] },
+      });
+    });
+
     it('should switch between valid and invalid state', async () => {
       fixture.componentInstance.jsonSchema = {
         type: 'object',
