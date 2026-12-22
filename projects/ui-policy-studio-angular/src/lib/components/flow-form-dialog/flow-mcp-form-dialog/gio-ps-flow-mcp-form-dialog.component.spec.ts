@@ -200,6 +200,51 @@ describe('GioPolicyStudioFlowMcpFormDialogComponent', () => {
     });
   });
 
+  it('should create flow on a method missing from the suggestions', async () => {
+    await componentTestingOpenDialog();
+
+    const flowFormDialogHarness = await loader.getHarness(GioPolicyStudioFlowMcpFormDialogHarness);
+    await flowFormDialogHarness.setFlowFormValues({
+      name: 'Test name',
+      methods: ['tools/call', 'custom/method'],
+    });
+    await flowFormDialogHarness.save();
+
+    expect(component.flow?.selectors).toEqual([
+      {
+        type: 'MCP',
+        methods: ['tools/call', 'custom/method'],
+      },
+    ]);
+  });
+
+  it('should not add a method containing whitespace', async () => {
+    await componentTestingOpenDialog();
+
+    const flowFormDialogHarness = await loader.getHarness(GioPolicyStudioFlowMcpFormDialogHarness);
+    await flowFormDialogHarness.setFlowFormValues({
+      methods: ['tools call'],
+    });
+
+    expect((await flowFormDialogHarness.getFlowFormValues()).methods).toEqual([]);
+  });
+
+  it.each([
+    'tasks/get',
+    'tasks/result',
+    'tasks/list',
+    'tasks/cancel',
+    'notifications/tasks/status',
+    'notifications/cancelled',
+    'notifications/elicitation/complete',
+  ])('should suggest the %s method', async method => {
+    await componentTestingOpenDialog();
+
+    const flowFormDialogHarness = await loader.getHarness(GioPolicyStudioFlowMcpFormDialogHarness);
+
+    expect(await flowFormDialogHarness.getSuggestedMethods(method)).toContain(method);
+  });
+
   async function componentTestingOpenDialog() {
     const openDialogButton = await loader.getHarness(MatButtonHarness);
     await openDialogButton.click();
