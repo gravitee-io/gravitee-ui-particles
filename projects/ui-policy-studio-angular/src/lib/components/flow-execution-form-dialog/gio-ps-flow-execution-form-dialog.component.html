@@ -47,8 +47,8 @@
       <gio-form-slide-toggle>
         <gio-form-label>Fail on flow mismatch</gio-form-label>
         @if (isMcpProxy) {
-          Respond with a JSON-RPC error when an MCP method matches no flow. Every method a client calls, including initialize and ping,
-          then needs a flow.
+          Respond with a JSON-RPC error when an MCP method matches no flow. Every method a client calls, including initialize and ping, then
+          needs a flow.
         } @else {
           Respond with an error when requests don’t match any defined flow
         }
