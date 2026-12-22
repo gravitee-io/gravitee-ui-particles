@@ -229,6 +229,29 @@ describe('GioPolicyStudioFlowMcpFormDialogComponent', () => {
     expect((await flowFormDialogHarness.getFlowFormValues()).methods).toEqual([]);
   });
 
+  it('should add a method of 256 characters', async () => {
+    await componentTestingOpenDialog();
+    const method = 'a'.repeat(256);
+
+    const flowFormDialogHarness = await loader.getHarness(GioPolicyStudioFlowMcpFormDialogHarness);
+    await flowFormDialogHarness.setFlowFormValues({
+      methods: [method],
+    });
+
+    expect((await flowFormDialogHarness.getFlowFormValues()).methods).toEqual([method]);
+  });
+
+  it('should not add a method longer than 256 characters', async () => {
+    await componentTestingOpenDialog();
+
+    const flowFormDialogHarness = await loader.getHarness(GioPolicyStudioFlowMcpFormDialogHarness);
+    await flowFormDialogHarness.setFlowFormValues({
+      methods: ['a'.repeat(257)],
+    });
+
+    expect((await flowFormDialogHarness.getFlowFormValues()).methods).toEqual([]);
+  });
+
   it.each([
     'tasks/get',
     'tasks/result',

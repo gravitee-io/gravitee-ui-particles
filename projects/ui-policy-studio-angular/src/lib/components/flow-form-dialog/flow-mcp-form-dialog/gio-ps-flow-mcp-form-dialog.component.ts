@@ -209,6 +209,6 @@ export class GioPolicyStudioFlowMcpFormDialogComponent {
 
   public tagValidationHook(tag: string, validationCb: (shouldAddTag: boolean) => void) {
     // Any method name is allowed so that a flow can cover a method of a newer MCP specification than the suggestions.
-    validationCb(/^\S+$/.test(tag));
+    validationCb(/^\S{1,256}$/.test(tag));
   }
 }
