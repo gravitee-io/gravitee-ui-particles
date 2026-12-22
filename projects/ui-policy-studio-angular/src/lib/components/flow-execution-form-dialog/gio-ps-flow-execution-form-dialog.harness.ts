@@ -26,11 +26,20 @@ export class GioPolicyStudioFlowExecutionFormDialogHarness extends ComponentHarn
   private getSaveBtn = this.locatorFor(MatButtonHarness.with({ selector: '.actions__saveBtn' }));
   private getCancelBtn = this.locatorFor(MatButtonHarness.with({ selector: '.actions__cancelBtn' }));
 
+  private getModeInput = this.locatorForOptional(MatSelectHarness.with({ selector: '[formControlName="mode"]' }));
+
+  public async hasFlowModeInput(): Promise<boolean> {
+    return (await this.getModeInput()) !== null;
+  }
+
   public async setFlowFormValues(flowExecution: { mode?: FlowMode; matchRequired?: boolean }): Promise<void> {
-    const modeInput = await this.locatorFor(MatSelectHarness.with({ selector: '[formControlName="mode"]' }))();
     const matchRequiredInput = await this.locatorFor(MatSlideToggleHarness.with({ selector: '[formControlName="matchRequired"]' }))();
 
     if (flowExecution.mode) {
+      const modeInput = await this.getModeInput();
+      if (!modeInput) {
+        throw new Error('No flow mode input in the flow execution dialog');
+      }
       await modeInput.open();
 
       // Unselect all options before selecting the new one

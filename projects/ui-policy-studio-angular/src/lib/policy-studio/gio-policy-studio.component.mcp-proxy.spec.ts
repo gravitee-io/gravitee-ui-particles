@@ -30,6 +30,7 @@ import { GioAsciidoctorTestingModule } from '@gravitee/ui-particles-angular/gio-
 
 import {
   fakeAllPolicies,
+  fakeDefaultFlowExecution,
   fakeMcpFlow,
   fakeMCPProxyEndpoint,
   fakeMCPProxyEntrypoint,
@@ -38,6 +39,8 @@ import {
   fakeTestPolicyStep,
 } from '../../public-testing-api';
 import { GioPolicyStudioDetailsHarness } from '../components/flow-details/gio-ps-flow-details.harness';
+import { GioPolicyStudioFlowsMenuHarness } from '../components/flows-menu/gio-ps-flows-menu.harness';
+import { GioPolicyStudioFlowExecutionFormDialogHarness } from '../components/flow-execution-form-dialog/gio-ps-flow-execution-form-dialog.harness';
 import { SaveOutput } from '../models';
 import { fakePolicySchema } from '../models/policy/PolicySchema.fixture';
 import { fakeAllSharedPolicyGroupPolicies } from '../models/policy/SharedPolicyGroupPolicy.fixture';
@@ -387,6 +390,35 @@ describe('GioPolicyStudioComponent - MCP Proxy', () => {
       expect(commonFlow?.request).toEqual([fakeTestPolicyStep({ description: 'A' })]);
 
       expect(commonFlow?.response).toEqual([fakeTestPolicyStep({ description: 'A' })]);
+    });
+  });
+
+  describe('Flow execution settings', () => {
+    beforeEach(() => {
+      component.flowExecution = fakeDefaultFlowExecution();
+      fixture.detectChanges();
+    });
+
+    it('should save fail on flow mismatch', async () => {
+      await policyStudioHarness.setFlowExecutionConfig({ matchRequired: true });
+
+      let saveOutputToExpect: SaveOutput | undefined;
+      component.save.subscribe(value => (saveOutputToExpect = value));
+      await policyStudioHarness.save();
+
+      expect(saveOutputToExpect?.flowExecution).toEqual({
+        mode: 'DEFAULT',
+        matchRequired: true,
+      });
+    });
+
+    it('should not offer the flow mode, MCP flows being selected on their methods', async () => {
+      await (await loader.getHarness(GioPolicyStudioFlowsMenuHarness)).openFlowExecutionConfig();
+
+      const flowExecutionDialog = await TestbedHarnessEnvironment.documentRootLoader(fixture).getHarness(
+        GioPolicyStudioFlowExecutionFormDialogHarness,
+      );
+      expect(await flowExecutionDialog.hasFlowModeInput()).toEqual(false);
     });
   });
 });

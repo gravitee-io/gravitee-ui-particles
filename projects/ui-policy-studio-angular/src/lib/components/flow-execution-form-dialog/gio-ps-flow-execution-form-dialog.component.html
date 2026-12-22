@@ -25,26 +25,33 @@
 
 @if (flowExecutionFormGroup) {
   <mat-dialog-content class="content" [formGroup]="flowExecutionFormGroup">
-    <div class="content__row">
-      <gio-banner-info>
-        By default, flow selection is based on the operators defined in your flows, either when it “matches with” or “starts with” a path.
-        You can choose the "Best match" option to select a flow from the closest path.
-      </gio-banner-info>
-    </div>
-    <div class="content__row">
-      <mat-form-field>
-        <mat-label>Default flow mode</mat-label>
-        <mat-select formControlName="mode">
-          <mat-option value="BEST_MATCH">Best Match</mat-option>
-          <mat-option value="DEFAULT">Default</mat-option>
-        </mat-select>
-        <mat-hint>Change how the flow selection is made</mat-hint>
-      </mat-form-field>
-    </div>
+    @if (!isMcpProxy) {
+      <div class="content__row">
+        <gio-banner-info>
+          By default, flow selection is based on the operators defined in your flows, either when it “matches with” or “starts with” a path.
+          You can choose the "Best match" option to select a flow from the closest path.
+        </gio-banner-info>
+      </div>
+      <div class="content__row">
+        <mat-form-field>
+          <mat-label>Default flow mode</mat-label>
+          <mat-select formControlName="mode">
+            <mat-option value="BEST_MATCH">Best Match</mat-option>
+            <mat-option value="DEFAULT">Default</mat-option>
+          </mat-select>
+          <mat-hint>Change how the flow selection is made</mat-hint>
+        </mat-form-field>
+      </div>
+    }
     <div class="content__row">
       <gio-form-slide-toggle>
         <gio-form-label>Fail on flow mismatch</gio-form-label>
-        Respond with an error when requests don’t match any defined flow
+        @if (isMcpProxy) {
+          Respond with a JSON-RPC error when an MCP method matches no flow. Every method a client calls, including initialize and ping,
+          then needs a flow.
+        } @else {
+          Respond with an error when requests don’t match any defined flow
+        }
         <mat-slide-toggle gioFormSlideToggle formControlName="matchRequired"></mat-slide-toggle>
       </gio-form-slide-toggle>
     </div>

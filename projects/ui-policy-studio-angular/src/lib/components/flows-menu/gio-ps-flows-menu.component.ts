@@ -432,6 +432,7 @@ export class GioPolicyStudioFlowsMenuComponent implements OnChanges, OnDestroy {
           data: {
             flowExecution,
             readOnly: this.readOnly,
+            apiType: this.apiType,
           },
           role: 'alertdialog',
           id: 'gioPsFlowExecutionFormDialog',
