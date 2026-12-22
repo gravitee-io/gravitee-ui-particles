@@ -433,6 +433,7 @@ export class GioPolicyStudioFlowsMenuComponent implements OnChanges, OnDestroy {
             flowExecution,
             readOnly: this.readOnly,
             apiType: this.apiType,
+            hasInitializeFlow: this.hasInitializeFlow(),
           },
           role: 'alertdialog',
           id: 'gioPsFlowExecutionFormDialog',
@@ -611,5 +612,18 @@ export class GioPolicyStudioFlowsMenuComponent implements OnChanges, OnDestroy {
     flowsGroupToEdit.flows.splice(index + 1, 0, duplicatedFlow);
     this.flowsGroupsChange.emit(this.flowsGroups);
     this.selectedFlowIdChange.emit(duplicatedFlow._id);
+  }
+
+  // The gateway requires a match among the API flows only: a plan flow does not satisfy fail on flow mismatch.
+  private hasInitializeFlow(): boolean {
+    return this.flowsGroups
+      .filter(flowGroup => !flowGroup._isPlan)
+      .flatMap(flowGroup => flowGroup.flows)
+      .filter(flow => flow.enabled)
+      .some(flow =>
+        (flow.selectors ?? [])
+          .filter((selector): selector is McpSelector => selector.type === 'MCP')
+          .some(selector => isEmpty(selector.methods) || selector.methods?.includes('initialize')),
+      );
   }
 }

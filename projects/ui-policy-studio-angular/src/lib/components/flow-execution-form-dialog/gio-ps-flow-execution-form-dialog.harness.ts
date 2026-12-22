@@ -32,6 +32,10 @@ export class GioPolicyStudioFlowExecutionFormDialogHarness extends ComponentHarn
     return (await this.getModeInput()) !== null;
   }
 
+  public async hasNoInitializeFlowWarning(): Promise<boolean> {
+    return (await this.locatorForOptional('.content__noInitializeFlowWarning')()) !== null;
+  }
+
   public async setFlowFormValues(flowExecution: { mode?: FlowMode; matchRequired?: boolean }): Promise<void> {
     const matchRequiredInput = await this.locatorFor(MatSlideToggleHarness.with({ selector: '[formControlName="matchRequired"]' }))();
 

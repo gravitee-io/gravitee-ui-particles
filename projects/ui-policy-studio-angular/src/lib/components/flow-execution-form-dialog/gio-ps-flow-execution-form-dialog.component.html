@@ -55,6 +55,14 @@
         <mat-slide-toggle gioFormSlideToggle formControlName="matchRequired"></mat-slide-toggle>
       </gio-form-slide-toggle>
     </div>
+    @if (isMcpProxy && !hasInitializeFlow && flowExecutionFormGroup.get('matchRequired')?.value) {
+      <div class="content__row">
+        <gio-banner-warning class="content__noInitializeFlowWarning">
+          No enabled flow of All plans covers the initialize method, so every client will fail to connect. Add a flow on initialize, or on
+          all methods, before saving.
+        </gio-banner-warning>
+      </div>
+    }
   </mat-dialog-content>
 }
 

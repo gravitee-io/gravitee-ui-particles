@@ -29,6 +29,7 @@ export type GioPolicyStudioFlowExecutionFormDialogData = {
   flowExecution?: FlowExecution;
   readOnly?: boolean;
   apiType?: ApiType;
+  hasInitializeFlow?: boolean;
 };
 
 @Component({
@@ -56,6 +57,8 @@ export class GioPolicyStudioFlowExecutionFormDialogComponent {
 
   public isMcpProxy = false;
 
+  public hasInitializeFlow = true;
+
   constructor(
     public dialogRef: MatDialogRef<GioPolicyStudioFlowExecutionFormDialogComponent, FlowExecution | undefined>,
     @Inject(MAT_DIALOG_DATA) flowDialogData: GioPolicyStudioFlowExecutionFormDialogData,
@@ -69,6 +72,7 @@ export class GioPolicyStudioFlowExecutionFormDialogComponent {
 
     this.readOnly = Boolean(flowDialogData.readOnly);
     this.isMcpProxy = flowDialogData.apiType === 'MCP_PROXY';
+    this.hasInitializeFlow = flowDialogData.hasInitializeFlow ?? true;
 
     if (this.readOnly) {
       this.flowExecutionFormGroup.disable({ emitEvent: false });
