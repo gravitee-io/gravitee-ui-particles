@@ -1,3 +1,10 @@
+## [18.0.3](https://github.com/gravitee-io/gravitee-ui-particles/compare/v18.0.2...v18.0.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **policy-studio:** let MCP flows select any method and offer fail on flow mismatch ([#566](https://github.com/gravitee-io/gravitee-ui-particles/issues/566)) ([1115d47](https://github.com/gravitee-io/gravitee-ui-particles/commit/1115d47c17442ac390d35eb3a90be397d8f1314a))
+
 ## [18.0.2](https://github.com/gravitee-io/gravitee-ui-particles/compare/v18.0.1...v18.0.2) (2026-10-29)
 
 
