@@ -47,8 +47,9 @@
       <gio-form-slide-toggle>
         <gio-form-label>Fail on flow mismatch</gio-form-label>
         @if (isMcpProxy) {
-          Respond with a JSON-RPC error when an MCP method matches no flow. Every method a client calls, including initialize and ping, then
-          needs a flow.
+          Respond with a JSON-RPC error when an MCP method matches no flow. Every request and notification a client sends then needs a flow,
+          including initialize, notifications/initialized and ping. A request without an MCP message, such as the one ending a session,
+          still goes through.
         } @else {
           Respond with an error when requests don’t match any defined flow
         }
@@ -58,8 +59,8 @@
     @if (isMcpProxy && !hasInitializeFlow && flowExecutionFormGroup.get('matchRequired')?.value) {
       <div class="content__row">
         <gio-banner-warning class="content__noInitializeFlowWarning">
-          No enabled flow of All plans covers the initialize method, so every client will fail to connect. Add a flow on initialize, or on
-          all methods, before saving.
+          No enabled flow of All plans covers the initialize method, so clients that start with initialize will fail to connect. Add a flow
+          on initialize, or on all methods, before saving.
         </gio-banner-warning>
       </div>
     }
