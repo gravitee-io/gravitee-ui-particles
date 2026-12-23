@@ -41,7 +41,7 @@ import {
 import { GioPolicyStudioDetailsHarness } from '../components/flow-details/gio-ps-flow-details.harness';
 import { GioPolicyStudioFlowsMenuHarness } from '../components/flows-menu/gio-ps-flows-menu.harness';
 import { GioPolicyStudioFlowExecutionFormDialogHarness } from '../components/flow-execution-form-dialog/gio-ps-flow-execution-form-dialog.harness';
-import { Flow, SaveOutput } from '../models';
+import { Flow, Plan, SaveOutput } from '../models';
 import { fakePolicySchema } from '../models/policy/PolicySchema.fixture';
 import { fakeAllSharedPolicyGroupPolicies } from '../models/policy/SharedPolicyGroupPolicy.fixture';
 
@@ -433,11 +433,22 @@ describe('GioPolicyStudioComponent - MCP Proxy', () => {
       expect(await flowExecutionDialog.hasNoInitializeFlowWarning()).toEqual(true);
     });
 
-    it('should warn on fail on flow mismatch when only a plan flow covers initialize, plan flows not counting', async () => {
-      component.plans = [fakePlan({ name: 'Foo plan', flows: [fakeMcpFlow()] })];
-      component.ngOnChanges({
-        plans: new SimpleChange(null, null, true),
-      });
+    it('should not warn on fail on flow mismatch when every plan has a flow covering initialize', async () => {
+      setPlans([
+        fakePlan({ id: 'plan-1', name: 'Foo plan', flows: [fakeMcpFlow()] }),
+        fakePlan({ id: 'plan-2', name: 'Bar plan', flows: [fakeMcpFlow({ selectors: [{ type: 'MCP', methods: ['initialize'] }] })] }),
+      ]);
+      const flowExecutionDialog = await openFlowExecutionDialogWith([]);
+
+      await flowExecutionDialog.setFlowFormValues({ matchRequired: true });
+      expect(await flowExecutionDialog.hasNoInitializeFlowWarning()).toEqual(false);
+    });
+
+    it('should warn on fail on flow mismatch when a plan has no flow covering initialize', async () => {
+      setPlans([
+        fakePlan({ id: 'plan-1', name: 'Foo plan', flows: [fakeMcpFlow()] }),
+        fakePlan({ id: 'plan-2', name: 'Bar plan', flows: [fakeMcpFlow({ selectors: [{ type: 'MCP', methods: ['tools/list'] }] })] }),
+      ]);
       const flowExecutionDialog = await openFlowExecutionDialogWith([]);
 
       await flowExecutionDialog.setFlowFormValues({ matchRequired: true });
@@ -453,6 +464,13 @@ describe('GioPolicyStudioComponent - MCP Proxy', () => {
       await flowExecutionDialog.setFlowFormValues({ matchRequired: true });
       expect(await flowExecutionDialog.hasNoInitializeFlowWarning()).toEqual(false);
     });
+
+    function setPlans(plans: Plan[]): void {
+      component.plans = plans;
+      component.ngOnChanges({
+        plans: new SimpleChange(null, null, true),
+      });
+    }
 
     async function openFlowExecutionDialogWith(commonFlows: Flow[]): Promise<GioPolicyStudioFlowExecutionFormDialogHarness> {
       component.commonFlows = commonFlows;

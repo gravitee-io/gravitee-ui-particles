@@ -614,16 +614,22 @@ export class GioPolicyStudioFlowsMenuComponent implements OnChanges, OnDestroy {
     this.selectedFlowIdChange.emit(duplicatedFlow._id);
   }
 
-  // The gateway requires a match among the API flows only: a plan flow does not satisfy fail on flow mismatch.
+  // A matching plan flow satisfies fail on flow mismatch too, but only for the clients of its plan: initialize is covered
+  // when a flow of All plans covers it, or when every plan has a flow that does.
   private hasInitializeFlow(): boolean {
-    return this.flowsGroups
-      .filter(flowGroup => !flowGroup._isPlan)
-      .flatMap(flowGroup => flowGroup.flows)
-      .filter(flow => flow.enabled)
-      .some(flow =>
-        (flow.selectors ?? [])
-          .filter((selector): selector is McpSelector => selector.type === 'MCP')
-          .some(selector => isEmpty(selector.methods) || selector.methods?.includes('initialize')),
-      );
+    const coversInitialize = (flowGroup: FlowGroupVM): boolean =>
+      flowGroup.flows
+        .filter(flow => flow.enabled)
+        .some(flow =>
+          (flow.selectors ?? [])
+            .filter((selector): selector is McpSelector => selector.type === 'MCP')
+            .some(selector => isEmpty(selector.methods) || selector.methods?.includes('initialize')),
+        );
+    const planGroups = this.flowsGroups.filter(flowGroup => flowGroup._isPlan);
+
+    return (
+      this.flowsGroups.filter(flowGroup => !flowGroup._isPlan).some(coversInitialize) ||
+      (planGroups.length > 0 && planGroups.every(coversInitialize))
+    );
   }
 }

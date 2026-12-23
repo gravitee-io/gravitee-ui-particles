@@ -59,8 +59,8 @@
     @if (isMcpProxy && !hasInitializeFlow && flowExecutionFormGroup.get('matchRequired')?.value) {
       <div class="content__row">
         <gio-banner-warning class="content__noInitializeFlowWarning">
-          No enabled flow of All plans covers the initialize method, so clients that start with initialize will fail to connect. Add a flow
-          on initialize, or on all methods, before saving.
+          No enabled flow covers the initialize method, neither in All plans nor in every plan, so clients that start with initialize will
+          fail to connect. Add a flow on initialize, or on all methods, to All plans or to each plan before saving.
         </gio-banner-warning>
       </div>
     }
