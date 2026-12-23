@@ -23,11 +23,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
-import { FlowExecution } from '../../models';
+import { ApiType, FlowExecution } from '../../models';
 
 export type GioPolicyStudioFlowExecutionFormDialogData = {
   flowExecution?: FlowExecution;
   readOnly?: boolean;
+  apiType?: ApiType;
+  hasInitializeFlow?: boolean;
 };
 
 @Component({
@@ -53,6 +55,10 @@ export class GioPolicyStudioFlowExecutionFormDialogComponent {
 
   public readOnly = false;
 
+  public isMcpProxy = false;
+
+  public hasInitializeFlow = true;
+
   constructor(
     public dialogRef: MatDialogRef<GioPolicyStudioFlowExecutionFormDialogComponent, FlowExecution | undefined>,
     @Inject(MAT_DIALOG_DATA) flowDialogData: GioPolicyStudioFlowExecutionFormDialogData,
@@ -65,6 +71,8 @@ export class GioPolicyStudioFlowExecutionFormDialogComponent {
     });
 
     this.readOnly = Boolean(flowDialogData.readOnly);
+    this.isMcpProxy = flowDialogData.apiType === 'MCP_PROXY';
+    this.hasInitializeFlow = flowDialogData.hasInitializeFlow ?? true;
 
     if (this.readOnly) {
       this.flowExecutionFormGroup.disable({ emitEvent: false });

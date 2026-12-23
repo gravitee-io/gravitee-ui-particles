@@ -58,6 +58,16 @@ export class GioPolicyStudioFlowMcpFormDialogHarness extends ComponentHarness {
     };
   }
 
+  public async getSuggestedMethods(search: string): Promise<string[]> {
+    const autocomplete = await this.methodsInput().then(input => input.getMatAutocompleteHarness());
+    if (!autocomplete) {
+      return [];
+    }
+    await autocomplete.enterText(search);
+    const options = await autocomplete.getOptions();
+    return Promise.all(options.map(option => option.getText()));
+  }
+
   public async getFlowName(): Promise<string> {
     return this.nameInput().then(input => input.getValue());
   }

@@ -50,7 +50,18 @@ const MCP_METHODS: {
       { value: 'notifications/initialized', label: 'notifications/initialized' },
       { value: 'ping', label: 'ping' },
       { value: 'notifications/progress', label: 'notifications/progress' },
+      { value: 'notifications/cancelled', label: 'notifications/cancelled' },
       { value: 'completion/complete', label: 'completion/complete' },
+    ],
+  },
+  {
+    groupLabel: 'Task Methods',
+    groupOptions: [
+      { value: 'tasks/get', label: 'tasks/get' },
+      { value: 'tasks/result', label: 'tasks/result' },
+      { value: 'tasks/list', label: 'tasks/list' },
+      { value: 'tasks/cancel', label: 'tasks/cancel' },
+      { value: 'notifications/tasks/status', label: 'notifications/tasks/status' },
     ],
   },
   {
@@ -101,7 +112,10 @@ const MCP_METHODS: {
   },
   {
     groupLabel: 'Elicitation Methods',
-    groupOptions: [{ value: 'elicitation/create', label: 'elicitation/create' }],
+    groupOptions: [
+      { value: 'elicitation/create', label: 'elicitation/create' },
+      { value: 'notifications/elicitation/complete', label: 'notifications/elicitation/complete' },
+    ],
   },
 ];
 
@@ -194,10 +208,7 @@ export class GioPolicyStudioFlowMcpFormDialogComponent {
   }
 
   public tagValidationHook(tag: string, validationCb: (shouldAddTag: boolean) => void) {
-    validationCb(
-      MCP_METHODS.flatMap(group => group.groupOptions.map(m => m.value))
-        .map(m => `${m}`)
-        .includes(tag),
-    );
+    // Any method name is allowed so that a flow can cover a method of a newer MCP specification than the suggestions.
+    validationCb(/^\S{1,256}$/.test(tag));
   }
 }
